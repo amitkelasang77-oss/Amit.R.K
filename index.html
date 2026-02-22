@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaStore | Premium Shopping</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;}
+body{background:#f8fafc;color:#222;transition:0.3s;}
+body.dark{background:#121212;color:#f1f1f1;}
+header{position:sticky;top:0;background:white;padding:15px 60px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,0.05);z-index:100;}
+body.dark header{background:#1e1e1e;}
+.logo{font-size:22px;font-weight:700;}
+.logo span{color:#2563eb;}
+nav{display:flex;align-items:center;}
+nav a{margin-left:20px;color:#333;text-decoration:none;cursor:pointer;}
+nav a:hover{color:#2563eb;}
+body.dark nav a{color:#ddd;}
+.dark-toggle{margin-left:10px;padding:6px 10px;border:none;border-radius:6px;cursor:pointer;}
+.hero{padding:60px;text-align:center;background:linear-gradient(120deg,#2563eb,#1e3a8a);color:white;}
+body.dark .hero{background:#111827;}
+.container{padding:60px;}
+.section-title{font-size:26px;font-weight:700;margin:40px 0 20px;}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:25px;}
+.product{background:white;padding:20px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,0.05);transition:0.3s;cursor:pointer;}
+body.dark .product{background:#1f1f1f;}
+.product:hover{transform:translateY(-5px);}
+.product img{width:100%;height:170px;object-fit:cover;border-radius:8px;}
+.product h3{margin:10px 0;}
+.price{font-weight:600;margin:8px 0;}
+button{padding:10px;background:#2563eb;color:white;border:none;border-radius:8px;cursor:pointer;}
+button:hover{background:#1e40af;}
+.product-detail{display:none;background:white;padding:40px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,0.05);}
+body.dark .product-detail{background:#1f1f1f;}
+.product-detail img{width:300px;border-radius:10px;margin-bottom:20px;}
+.qty-box{display:flex;gap:10px;align-items:center;margin:15px 0;}
+.qty-box button{width:40px;}
+#searchBar{display:none;padding:15px 60px;background:#f1f5f9;}
+body.dark #searchBar{background:#1e1e1e;}
+#searchBar input{width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;}
+footer{margin-top:60px;background:#0f172a;color:white;padding:40px;text-align:center;}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🛒 <span>NovaStore</span></div>
+<nav>
+<a onclick="showHome()">Home</a>
+<a onclick="toggleSearch()">🔍</a>
+<a onclick="showAbout()">About Us</a>
+<a onclick="showContact()">Contact</a>
+<a onclick="showOrder()">Order</a>
+<button class="dark-toggle" onclick="toggleDarkMode()">🌙</button>
+</nav>
+</header>
+
+<!-- SEARCH BAR -->
+<div id="searchBar">
+<input type="text" id="searchInput" placeholder="Search products..." onkeyup="searchProducts()">
+</div>
+
+<section class="hero" id="hero">
+<h1>Premium Products. Smart Shopping.</h1>
+<p>Click a product to view details</p>
+</section>
+
+<div class="container" id="homeSection">
+<h2 class="section-title">All Products</h2>
+<div class="products" id="productsContainer"></div>
+</div>
+
+<div class="container">
+<div class="product-detail" id="productDetail">
+<img id="detailImg">
+<h2 id="detailName"></h2>
+<h3>$<span id="detailPrice"></span></h3>
+<div class="qty-box">
+<button onclick="decreaseQty()">−</button>
+<span id="quantity">1</span>
+<button onclick="increaseQty()">+</button>
+</div>
+<button onclick="addToCartFromDetail()">Add to Cart</button>
+</div>
+</div>
+
+<div class="container" id="aboutSection" style="display:none;">
+<h2 class="section-title">About Us</h2>
+<p>Welcome to NovaStore! We provide premium quality products at smart prices.</p>
+</div>
+
+<div class="container" id="contactSection" style="display:none;">
+<h2 class="section-title">Contact Us</h2>
+<p>Email: contact@novastore.com</p>
+<p>Phone: +1 555 987 6543</p>
+<p>Address: 123 Commerce St, San Francisco, CA, USA</p>
+</div>
+
+<div class="container" id="orderSection" style="display:none;">
+<h2 class="section-title">Your Order</h2>
+<div id="orderItems"></div>
+<div class="total">Total: $<span id="orderTotal">0</span></div>
+<button onclick="placeOrder()">Place Order ✅</button>
+</div>
+
+<footer>
+<p>© 2026 NovaStore. All rights reserved.</p>
+</footer>
+
+<script>
+// PRODUCTS
+const products=[
+["Noise Cancelling Headphones",149,"hed.webp"],
+["Smart Watch Pro",199,"sm.webp"],
+["Gaming Mouse",79,"gm.webp"],
+["Bluetooth Speaker",99,"mar.jpg"],
+["Laptop Stand",49,"download.webp"],
+["Men Jacket",89,"ja.webp"],
+["Women Handbag",120,"OIP.webp"],
+["Sports Shoes",150,"Screenshot 2025-12-05 165640.png"],
+["Classic Sunglasses",60,"sg.webp"],
+["Casual T-Shirt",35,"vk.jpg"],
+["Modern Table Lamp",70,"tl.webp"],
+["Office Chair",220,"oc.webp"],
+["Wall Clock",45,"clock.webp"],
+["Kitchen Blender",130,"blender.webp"],
+["Decor Plant",40,"plants.webp"]
+];
+
+const container=document.getElementById("productsContainer");
+
+function renderProducts(){
+container.innerHTML="";
+products.forEach(p=>{
+let div=document.createElement("div");
+div.className="product";
+div.innerHTML=`<img src="${p[2]}" alt="${p[0]}"><h3>${p[0]}</h3><div class="price">$${p[1]}</div>`;
+div.onclick=()=>viewProduct(p[0],p[1],p[2]);
+container.appendChild(div);
+});
+}
+renderProducts();
+
+// SEARCH FUNCTION
+function toggleSearch(){
+let bar=document.getElementById("searchBar");
+bar.style.display=bar.style.display==="none"?"block":"none";
+}
+
+function searchProducts(){
+let input=document.getElementById("searchInput").value.toLowerCase();
+document.querySelectorAll(".product").forEach(p=>{
+let title=p.querySelector("h3").innerText.toLowerCase();
+p.style.display=title.includes(input)?"block":"none";
+});
+}
+
+// STATE
+let cart=[],total=0,currentProduct={},quantity=1;
+
+// DARK MODE
+function toggleDarkMode(){
+document.body.classList.toggle("dark");
+}
+
+// NAVIGATION
+function showHome(){
+document.getElementById("homeSection").style.display="block";
+document.getElementById("hero").style.display="block";
+document.getElementById("productDetail").style.display="none";
+document.getElementById("aboutSection").style.display="none";
+document.getElementById("contactSection").style.display="none";
+document.getElementById("orderSection").style.display="none";
+}
+function showAbout(){showHome();document.getElementById("homeSection").style.display="none";document.getElementById("hero").style.display="none";document.getElementById("aboutSection").style.display="block";}
+function showContact(){showHome();document.getElementById("homeSection").style.display="none";document.getElementById("hero").style.display="none";document.getElementById("contactSection").style.display="block";}
+function showOrder(){
+document.getElementById("homeSection").style.display="none";
+document.getElementById("hero").style.display="none";
+document.getElementById("productDetail").style.display="none";
+document.getElementById("aboutSection").style.display="none";
+document.getElementById("contactSection").style.display="none";
+document.getElementById("orderSection").style.display="block";
+displayOrderItems();
+}
+
+// PRODUCT DETAIL
+function viewProduct(name,price,img){
+currentProduct={name,price,img};
+quantity=1;
+document.getElementById("quantity").innerText=1;
+document.getElementById("homeSection").style.display="none";
+document.getElementById("hero").style.display="none";
+document.getElementById("productDetail").style.display="block";
+document.getElementById("detailName").innerText=name;
+document.getElementById("detailPrice").innerText=price;
+document.getElementById("detailImg").src=img;
+}
+
+// QUANTITY
+function increaseQty(){quantity++;document.getElementById("quantity").innerText=quantity;}
+function decreaseQty(){if(quantity>1){quantity--;document.getElementById("quantity").innerText=quantity;}}
+
+// ADD TO CART → ORDER PAGE
+function addToCartFromDetail(){
+const existing=cart.find(item=>item.name===currentProduct.name);
+if(existing){existing.qty+=quantity;}
+else{cart.push({name:currentProduct.name,price:currentProduct.price,qty:quantity});}
+total+=currentProduct.price*quantity;
+showOrder();
+}
+
+// ORDER
+function displayOrderItems(){
+const orderDiv=document.getElementById("orderItems");
+orderDiv.innerHTML="";
+if(cart.length===0){
+orderDiv.innerHTML="<p>Your cart is empty!</p>";
+document.getElementById("orderTotal").innerText=0;
+return;
+}
+cart.forEach((item,index)=>{
+orderDiv.innerHTML+=`${item.name} (x${item.qty}) - $${item.price*item.qty}
+<button onclick="removeItem(${index})">Remove</button><br><br>`;
+});
+document.getElementById("orderTotal").innerText=total;
+}
+function removeItem(index){
+total-=cart[index].price*cart[index].qty;
+cart.splice(index,1);
+displayOrderItems();
+}
+function placeOrder(){
+if(cart.length===0){alert("Your cart is empty!");return;}
+alert("Thank you for your order! 🎉");
+cart=[]; total=0;
+showHome();
+}
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,62 @@
+*{
+    padding: 0;
+    margin: 0;
+}
+nav{
+    display: flex;
+    background-color: rgb(255, 224, 140);
+    color: rgb(0, 0, 0);
+    justify-content: space-between;
+
+    padding: 5px;
+}
+nav,input{
+    height: 20px;
+    
+}
+.nav-links{
+    display: flex;
+gap: 20px;
+color: rgb(247, 234, 197);
+font-weight: bold;
+cursor: pointer;         
+}
+.nav-links{
+    height: 20px;
+    background-color:rgb(230, 224, 199);
+}
+
+
+.product{
+    height: 50px;
+    width: 30px;
+    padding: 30px;
+    border-radius: 25px;
+}
+
+.container{
+    display: flex;
+   
+    flex-direction: row;
+   
+    flex-wrap: wrap;
+}
+
+.products
+{
+    padding: 30px;
+    height: fit-content;
+    border: 1px solid rgb(255, 236, 236);
+    border-radius: 25px;
+    border-color: rgb(0, 0, 0);
+    margin: 20px;
+    box-shadow: 500px;
+
+}
+.products:hover{
+    transform: scale(1.1);
+}
+
+.products{
+    background-color: rgb(253, 241, 227);
+}
